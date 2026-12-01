@@ -38,6 +38,15 @@
           <span class="status-dot mint"></span>
         </button>
 
+        <button id="hapticsBtn" class="pill-btn active-violet" type="button" aria-pressed="true" title="Toggle vibration feedback paired with proximity pings">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M9 5v14M15 5v14M5 9v6M19 9v6" stroke-linecap="round" />
+            <path d="M2.5 7.5a6.5 6.5 0 0 0 0 9M21.5 7.5a6.5 6.5 0 0 1 0 9" stroke-linecap="round" />
+          </svg>
+          <span id="hapticsLabel">Haptics: ON</span>
+          <span class="status-dot violet"></span>
+        </button>
+
         <button id="blindfoldBtn" class="pill-btn" type="button" title="Toggle Blindfold Accessibility Challenge">
           <span id="blindfoldLabel">Blindfold Mode: OFF</span>
           <span class="status-dot amber"></span>
@@ -156,9 +165,9 @@
             <div class="slider-block">
               <div class="slider-row">
                 <label for="maxRangeSlider">Max Sensor Range (d<sub>max</sub>)</label>
-                <span id="maxRangeVal" class="mono-val">3.5 m</span>
+                <span id="maxRangeVal" class="mono-val">1.5 m</span>
               </div>
-              <input id="maxRangeSlider" type="range" min="0.5" max="4.0" step="0.1" value="3.5" />
+              <input id="maxRangeSlider" type="range" min="0.5" max="4.0" step="0.1" value="1.5" />
             </div>
 
             <label class="toggle-row" for="caneArcToggle">
