@@ -41,6 +41,8 @@
   const state = {
     preset: "hallway",
     audioMode: "both",
+    hapticsEnabled: true,
+    hapticsUnlocked: false,
     blindfold: false,
     tapMode: "aim",
     beamSpreadDeg: 30,
@@ -106,7 +108,6 @@
     compGlass: ""
   };
 
-  // Offscreen Cached Dot Grid Pattern
   const gridCanvas = document.createElement("canvas");
   gridCanvas.width = WORLD_W;
   gridCanvas.height = WORLD_H;
@@ -118,7 +119,6 @@
     }
   }
 
-  // Event-Driven Canvas Sizing
   const simLayout = { scale: 1, offsetX: 0, offsetY: 0 };
 
   function resizeCanvases() {
@@ -155,7 +155,6 @@
     toastTimer = setTimeout(() => dom.toastBanner.classList.remove("show"), 2200);
   }
 
-  // Audio Synthesizer & Voice Queue Hygiene
   let audioCtx = null;
   let lastPingTime = 0;
   let lastVoiceTime = 0;
@@ -170,18 +169,36 @@
       audioCtx.resume();
     }
   }
-    function triggerHapticPing(distance, status) 
-    {
-     if (!state.hapticsEnabled || status === "specular" || !("vibrate" in navigator)) {
-     return;
+
+  function syncHapticsUI() {
+    if (!dom.hapticsBtn) return;
+    if (dom.hapticsLabel) {
+      dom.hapticsLabel.textContent = `Haptics: ${state.hapticsEnabled ? "ON" : "OFF"}`;
     }
+    dom.hapticsBtn.classList.toggle("active-violet", state.hapticsEnabled);
+    dom.hapticsBtn.setAttribute("aria-pressed", String(state.hapticsEnabled));
+  }
 
-  // The Vibration API cannot set intensity. Longer pulses feel stronger.
-  const proximity = 1 - Math.min(1, distance / state.maxRangeMeters);
-  const pulseMs = Math.round(14 + proximity * 34);
+  function unlockHapticsOnFirstGesture() {
+    if (state.hapticsUnlocked || !("vibrate" in navigator)) return;
+    try {
+      navigator.vibrate(0);
+      state.hapticsUnlocked = true;
+    } catch (_) {}
+  }
 
-  navigator.vibrate(pulseMs);
-}
+  ["pointerdown", "touchstart", "keydown"].forEach((evt) => {
+    window.addEventListener(evt, unlockHapticsOnFirstGesture, { once: true, passive: true });
+  });
+
+  function triggerHapticPing(distance, status) {
+    if (!state.hapticsEnabled || !state.hapticsUnlocked || status === "specular" || !("vibrate" in navigator)) {
+      return;
+    }
+    const proximity = 1 - Math.min(1, distance / state.maxRangeMeters);
+    const pulseMs = Math.round(14 + proximity * 34);
+    navigator.vibrate(pulseMs);
+  }
 
   function updateAudio(now) {
     if (state.audioMode === "off") return;
@@ -302,7 +319,6 @@
     }
   }
 
-  // Acoustic Raycasting Engine (Zero Per-Frame Buffer Reallocation)
   const activeSegments = [];
   const hitPoints = Array.from({ length: CONE_RAYS + 1 }, () => ({
     dist: 0,
@@ -489,7 +505,6 @@
 
     simCtx.drawImage(gridCanvas, 0, 0);
 
-    // Target Clearance Zone
     const tgtGrad = simCtx.createRadialGradient(
       state.target.x, state.target.y, 4,
       state.target.x, state.target.y, state.target.r + 14
@@ -512,7 +527,6 @@
     simCtx.textAlign = "right";
     simCtx.fillText("TARGET", state.target.x - 22, state.target.y + 3);
 
-    // Structural Segments
     simCtx.lineCap = "round";
     for (let i = 0; i < state.segments.length; i++) {
       const seg = state.segments[i];
@@ -558,7 +572,6 @@
       }
     }
 
-    // Entities
     for (let i = 0; i < state.entities.length; i++) {
       const ent = state.entities[i];
       if (ent.kind === "parked_car" || ent.kind === "moving_vehicle") {
@@ -590,7 +603,6 @@
       }
     }
 
-    // Specular Deflection Vectors
     simCtx.strokeStyle = "rgba(251, 113, 133, 0.72)";
     simCtx.lineWidth = 1.2;
     for (let i = 0; i < hitPoints.length; i += 10) {
@@ -603,7 +615,6 @@
       }
     }
 
-    // Ultrasonic Cone
     const maxPx = state.maxRangeMeters * PX_PER_METER;
     const beamGrad = simCtx.createRadialGradient(state.user.x, state.user.y, 6, state.user.x, state.user.y, maxPx);
     beamGrad.addColorStop(0, "rgba(52, 211, 153, 0.34)");
@@ -708,7 +719,6 @@
     }
     signalCtx.stroke();
 
-    // CH1: Trigger Square Pulse
     const ch1Base = h * 0.34;
     const ch1High = h * 0.14;
     const trigStart = w * 0.08;
@@ -725,7 +735,6 @@
     signalCtx.lineTo(w, ch1Base);
     signalCtx.stroke();
 
-    // CH2: Echo Return Pulse
     const ch2Base = h * 0.76;
     const { status, distance, intensity } = state.telemetry;
     signalCtx.strokeStyle = status === "specular" ? "#FB7185" : "#34D399";
@@ -867,17 +876,15 @@
     }
   });
 
-   dom.hapticsBtn.addEventListener("click", () => {
-     state.hapticsEnabled = !state.hapticsEnabled;
+  dom.hapticsBtn.addEventListener("click", () => {
+    state.hapticsUnlocked = true;
+    state.hapticsEnabled = !state.hapticsEnabled;
+    syncHapticsUI();
 
-    dom.hapticsLabel.textContent = `Haptics: ${state.hapticsEnabled ? "ON" : "OFF"}`;
-    dom.hapticsBtn.classList.toggle("active-violet", state.hapticsEnabled);
-    dom.hapticsBtn.setAttribute("aria-pressed", String(state.hapticsEnabled));
-
-       if (!state.hapticsEnabled && "vibrate" in navigator) {
-       navigator.vibrate(0);
-  }
-});
+    if ("vibrate" in navigator) {
+      navigator.vibrate(state.hapticsEnabled ? 35 : 0);
+    }
+  });
 
   dom.blindfoldBtn.addEventListener("click", () => {
     state.blindfold = !state.blindfold;
@@ -954,6 +961,7 @@
     requestAnimationFrame(loop);
   }
 
+  syncHapticsUI();
   loadPreset("hallway");
   resizeCanvases();
   requestAnimationFrame(loop);
