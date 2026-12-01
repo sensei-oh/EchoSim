@@ -1,40 +1,29 @@
 # EchoSim — Ultrasonic Smart Navigation Emulator
 
-An interactive, browser-based emulator that demonstrates how ultrasonic sensing can support obstacle detection and assistive navigation.
+> A browser-native ultrasonic navigation emulator that turns spatial sensing into immediate, accessible feedback.
 
 [![Live Site](https://img.shields.io/badge/Live_Site-ultrasim.vercel.app-01472e)](https://ultrasim.vercel.app/)
+![Status](https://img.shields.io/badge/Status-active-0d1117?style=flat-square&labelColor=0d1117)
+![Stack](https://img.shields.io/badge/Stack-Vanilla_HTML%2FCSS%2FJS-0d1117?style=flat-square&labelColor=0d1117)
+
+
 
 ## Overview
 
-EchoSim is a web-based simulation designed to demonstrate the concept of an ultrasonic navigation system. It provides a virtual environment where users can explore surroundings, detect obstacles, and experience simulated audio feedback.
+EchoSim demonstrates how ultrasonic sensing can detect obstacles and translate distance into visual, audio, voice, and haptic feedback. Its dependency-free browser architecture makes the sensing model easy to inspect, run locally, and adapt for accessibility education.
 
-The project aims to make assistive navigation technology easier to understand through an interactive and accessible interface.
+## Key Capabilities
 
-## Features
+- **Deterministic sensing logic:** Ray-based obstacle detection models distance, material reflectivity, incidence angle, and specular loss.
+- **Real-time feedback:** Canvas telemetry, stereo proximity pings, speech alerts, and optional soft vibration pulses respond as the simulated user moves.
+- **Portable delivery:** Vanilla HTML, CSS, and JavaScript run in a modern browser without a build step or external runtime.
 
-- **Interactive environments:** Explore different preset scenarios, including Hallway, Street, and Blindfold modes.
-- **Obstacle detection:** Simulates ultrasonic detection of objects at varying distances.
-- **Dynamic obstacles:** Includes moving pedestrians and vehicles.
-- **Audio feedback:** Provides simulated distance-based audio cues with stereo panning.
-- **Voice announcements:** Uses browser speech synthesis to announce relevant information.
-- **Adjustable settings:** Modify detection range and beam spread.
-- **Real-time telemetry:** Displays distance, signal intensity, incidence angle, material, and detection status.
-- **Interactive controls:** Move around the environment and interact with obstacles.
-- **Blindfold mode:** Provides an alternative way to experience the simulation without relying on visual navigation.
+## Interactive Environments
 
-## Supported Materials and Objects
-
-The simulation includes different obstacle types to demonstrate variations in detection:
-
-- Concrete walls
-- Parked cars
-- Moving vehicles
-- Glass surfaces
-- Acoustic fabric
-- Overhangs
-- Curbs
-- Pedestrians
-- Poles and trees
+- Indoor hallway navigation
+- Street-crossing scenarios with moving pedestrians and vehicles
+- Blindfold mode for audio-first navigation practice
+- User-placed obstacles, including walls, cars, glass, fabric, curbs, overhangs, poles, and pedestrians
 
 ## Controls
 
@@ -47,35 +36,34 @@ The simulation includes different obstacle types to demonstrate variations in de
 | Q / Left Arrow | Turn left |
 | E / Right Arrow | Turn right |
 
-The application also provides on-screen controls for movement and interaction.
+The simulator also provides on-screen controls for movement, scene editing, sensing range, beam spread, audio mode, and haptic feedback.
 
 ## Technology Stack
 
 - **HTML5** — Application structure
-- **CSS3** — Styling and layout
-- **JavaScript** — Simulation logic and interactions
-- **Canvas API** — Environment and visual rendering
-- **Web Audio API** — Simulated audio feedback
+- **CSS3** — Responsive styling and layout
+- **JavaScript** — Simulation, interaction, and feedback logic
+- **Canvas API** — Environment rendering and live signal visualization
+- **Web Audio API** — Stereo proximity pings
 - **Web Speech API** — Voice announcements
+- **Vibration API** — Optional soft, distance-variable haptic pings on supported devices
 
 ## Project Structure
 
 ```text
 EchoSim/
-│
+├── .github/workflows
+|   ├──commitlint.yml
 ├── app/
-│   ├── index.html
 │   ├── app.js
+│   ├── ascii-art.jpg
 │   ├── echosim.css
-│   └── ascii-art.jpg
-│
+│   └── index.html
 ├── LICENSE
 └── README.md
 ```
 
-## Getting Started
-
-### Run Locally
+## Quick Start
 
 1. Clone the repository:
 
@@ -83,49 +71,35 @@ EchoSim/
    git clone https://github.com/sensei-oh/EchoSim.git
    ```
 
-2. Navigate to the project directory:
+2. Open the project directory:
 
    ```bash
    cd EchoSim
    ```
 
-3. Open `app/index.html` in your browser.
+3. Open `app/index.html` in a modern browser, or run the project through a local static-file server such as VS Code Live Server.
 
-Alternatively, use the **Live Server** extension in Visual Studio Code to run the application locally.
+## Educational Use
 
-## Educational Applications
-
-EchoSim can be used for:
-
-- Understanding the concept of ultrasonic-based obstacle detection.
-- Exploring assistive technology for visually impaired individuals.
-- Demonstrating interactive simulations using JavaScript.
-- Learning about browser-based audio and visual technologies.
-- Exploring the potential applications of sensor-based navigation systems.
+EchoSim is useful for exploring ultrasonic obstacle detection, feedback design for assistive navigation, and real-time browser interactions with Canvas and Web APIs.
 
 ## Limitations
 
-EchoSim is a software-based emulator. It does not use an actual ultrasonic sensor or provide real-world obstacle detection.
-
-The detection values, material responses, and audio feedback are simulated for demonstration and educational purposes. The application is not a replacement for physical mobility aids or certified navigation devices.
+EchoSim is a software emulator, not a physical navigation aid. Its detection, material responses, audio, voice, and haptic cues are simulated for demonstration and educational use and must not replace certified mobility tools or real-world safety practices.
 
 ## Future Improvements
 
-Potential future enhancements include:
-
-- Integration with an actual ultrasonic sensor such as the HC-SR04.
-- Hardware implementation using Arduino or ESP32.
-- Haptic feedback through vibration motors.
-- Improved obstacle detection and environmental mapping.
-- Additional environments and customization options.
+- Integrate physical sensors such as HC-SR04 with Arduino or ESP32 hardware.
+- Add environmental mapping and additional configurable scenarios.
+- Support wearable haptic hardware with directional feedback.
 
 ## Contributing
 
-Contributions, suggestions, and improvements are welcome. Feel free to fork the repository and submit a pull request.
+Contributions and improvements are welcome. Fork the repository, create a focused branch, and submit a pull request using Conventional Commits.
 
 ## Author
 
-**Janit Sarvaiya**
+**sensei-oh**
 
 GitHub: [@sensei-oh](https://github.com/sensei-oh)
 
