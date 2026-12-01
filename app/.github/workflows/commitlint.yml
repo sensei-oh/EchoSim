@@ -1,0 +1,35 @@
+name: Commitlint
+
+on:
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate Conventional Commits
+        run: |
+          pattern='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z]+\))?!?: .+'
+
+          for sha in $(git rev-list origin/${{ github.base_ref }}..HEAD); do
+            message="$(git log -1 --format=%s "$sha")"
+
+            if ! grep -Eq "$pattern" <<< "$message"; then
+              echo "::error::Invalid commit $sha: \"$message\". Expected format: type(scope)!: description. Allowed types: feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert."
+              exit 1
+            fi
+          done
