@@ -68,6 +68,8 @@
     presetMapSelect: document.getElementById("presetMapSelect"),
     audioModeBtn: document.getElementById("audioModeBtn"),
     audioModeLabel: document.getElementById("audioModeLabel"),
+    hapticsBtn: document.getElementById("hapticsBtn"),
+    hapticsLabel: document.getElementById("hapticsLabel"),
     blindfoldBtn: document.getElementById("blindfoldBtn"),
     blindfoldLabel: document.getElementById("blindfoldLabel"),
     blindfoldOverlay: document.getElementById("blindfoldOverlay"),
@@ -168,6 +170,18 @@
       audioCtx.resume();
     }
   }
+    function triggerHapticPing(distance, status) 
+    {
+     if (!state.hapticsEnabled || status === "specular" || !("vibrate" in navigator)) {
+     return;
+    }
+
+  // The Vibration API cannot set intensity. Longer pulses feel stronger.
+  const proximity = 1 - Math.min(1, distance / state.maxRangeMeters);
+  const pulseMs = Math.round(14 + proximity * 34);
+
+  navigator.vibrate(pulseMs);
+}
 
   function updateAudio(now) {
     if (state.audioMode === "off") return;
@@ -177,6 +191,7 @@
 
     if (now - lastPingTime > intervalMs && status !== "clear" && status !== "blind") {
       lastPingTime = now;
+      triggerHapticPing(distance, status);
       ensureAudioContext();
       if (audioCtx) {
         const osc = audioCtx.createOscillator();
@@ -851,6 +866,18 @@
       dom.audioModeBtn.classList.add("active-mint");
     }
   });
+
+   dom.hapticsBtn.addEventListener("click", () => {
+     state.hapticsEnabled = !state.hapticsEnabled;
+
+    dom.hapticsLabel.textContent = `Haptics: ${state.hapticsEnabled ? "ON" : "OFF"}`;
+    dom.hapticsBtn.classList.toggle("active-violet", state.hapticsEnabled);
+    dom.hapticsBtn.setAttribute("aria-pressed", String(state.hapticsEnabled));
+
+       if (!state.hapticsEnabled && "vibrate" in navigator) {
+       navigator.vibrate(0);
+  }
+});
 
   dom.blindfoldBtn.addEventListener("click", () => {
     state.blindfold = !state.blindfold;
